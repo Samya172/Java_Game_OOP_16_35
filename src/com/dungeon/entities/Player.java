@@ -1,19 +1,40 @@
-
 package com.dungeon.entities;
 
-import com.dungeon.objects.GameObject;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 
-public class Player extends GameObject {
+public class Player extends Entity {
+
+    public boolean left, right;
 
     public Player(double x, double y) {
         super(x, y, 30, 30);
     }
 
+    public void jump() {
+        if (onGround) {
+            velocity.setY(-12);
+            onGround = false;
+        }
+    }
+
     @Override
     public void update(double delta) {
-        // No movement yet.
+        if (left) velocity.setX(-5);
+        else if (right) velocity.setX(5);
+        else velocity.setX(0);
+
+        velocity.setY(velocity.getY() + 0.6);
+        getPosition().add(velocity.getX(), velocity.getY());
+    }
+
+    public void checkLanding(Rectangle platform) {
+        if (getBounds().intersects(platform) && velocity.getY() >= 0) {
+            getPosition().setY(platform.y - getHeight());
+            velocity.setY(0);
+            onGround = true;
+        }
     }
 
     @Override
