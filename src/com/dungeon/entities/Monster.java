@@ -1,0 +1,43 @@
+package com.dungeon.entities;
+
+import com.dungeon.objects.Interactable;
+import java.awt.Color;
+import java.awt.Graphics2D;
+
+public class Monster extends Entity implements Interactable {
+
+    private double minX;
+    private double maxX;
+    private double speed;
+
+    public Monster(double x, double y, double minX, double maxX) {
+        super(x, y, 30, 30);
+        this.minX = minX;
+        this.maxX = maxX;
+        this.speed = 2;
+    }
+
+    @Override
+    public void update(double delta) {
+        getPosition().add(speed, 0);
+
+        if (getPosition().getX() <= minX || getPosition().getX() + getWidth() >= maxX) {
+            speed = -speed;
+        }
+    }
+
+    @Override
+    public void onInteract(Player player) {
+        if (getBounds().intersects(player.getBounds())) {
+            System.out.println("Hit by monster!");
+            player.getPosition().setX(100);
+            player.getPosition().setY(400);
+        }
+    }
+
+    @Override
+    public void render(Graphics2D g2d) {
+        g2d.setColor(Color.MAGENTA);
+        g2d.fillRect((int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight());
+    }
+}
