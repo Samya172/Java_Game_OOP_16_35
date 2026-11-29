@@ -60,6 +60,12 @@ public class GamePanel extends JPanel {
                 player.checkLanding(plat1);
                 player.checkLanding(plat2);
 
+                // Come back from opposite side
+                if (player.getPosition().getX() + player.getWidth() < 0) player.getPosition().setX(800);
+                if (player.getPosition().getX() > 800) player.getPosition().setX(-player.getWidth());
+                if (player.getPosition().getY() + player.getHeight() < 0) player.getPosition().setY(600);
+                if (player.getPosition().getY() > 600) player.getPosition().setY(-player.getHeight());
+
                 coin.onInteract(player);
                 spike.onInteract(player);
 
