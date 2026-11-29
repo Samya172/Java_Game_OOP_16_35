@@ -3,6 +3,8 @@ package com.dungeon.objects;
 import com.dungeon.entities.Player;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
+import com.dungeon.utils.AssetManager;
 
 public class Door extends GameObject implements Interactable {
 
@@ -37,6 +39,12 @@ public class Door extends GameObject implements Interactable {
 
     @Override
     public void render(Graphics2D g2d) {
+
+        Image image = AssetManager.getImage("door");
+        if (image != null) {
+            g2d.drawImage(image, (int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight(), null);
+            return;
+        }
 
         if (open) {
             g2d.setColor(Color.GREEN);

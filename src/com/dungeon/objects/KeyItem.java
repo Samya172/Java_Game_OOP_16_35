@@ -3,6 +3,8 @@ package com.dungeon.objects;
 import com.dungeon.entities.Player;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
+import com.dungeon.utils.AssetManager;
 
 public class KeyItem extends GameObject implements Interactable {
 
@@ -32,6 +34,11 @@ public class KeyItem extends GameObject implements Interactable {
     public void render(Graphics2D g2d) {
 
         if (!collected) {
+            Image image = AssetManager.getImage("key");
+            if (image != null) {
+                g2d.drawImage(image, (int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight(), null);
+                return;
+            }
             g2d.setColor(Color.ORANGE);
 
             g2d.fillRect(

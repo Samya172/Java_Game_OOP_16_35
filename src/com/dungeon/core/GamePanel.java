@@ -17,6 +17,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.JPanel;
 import javax.swing.Timer;
+import com.dungeon.utils.AssetManager;
 
 public class GamePanel extends JPanel {
 
@@ -29,26 +30,47 @@ public class GamePanel extends JPanel {
     private KeyItem keyItem;
     private Door door;
 
+    private void loadAssets() {
+
+        AssetManager.loadImage("player", "assets/images/player.png");
+        AssetManager.loadImage("monster", "assets/images/monster.png");
+        AssetManager.loadImage("coin", "assets/images/coin.png");
+        AssetManager.loadImage("key", "assets/images/key.png");
+        AssetManager.loadImage("door", "assets/images/door.png");
+        AssetManager.loadImage("spike", "assets/images/spike.png");
+        AssetManager.loadImage("saw", "assets/images/saw.png");
+        AssetManager.loadImage("background", "assets/images/background.png");
+        AssetManager.loadImage("ground", "assets/images/ground.png");
+        AssetManager.loadImage("platform", "assets/images/platform.png");
+    }
+
     public GamePanel() {
         setPreferredSize(new Dimension(800, 600));
         setBackground(Color.DARK_GRAY);
         setFocusable(true);
+        loadAssets();
 
         resetGame();
 
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_A) player.left = true;
-                if (e.getKeyCode() == KeyEvent.VK_D) player.right = true;
-                if (e.getKeyCode() == KeyEvent.VK_SPACE) player.jump();
-                if (e.getKeyCode() == KeyEvent.VK_R) resetGame();
+                if (e.getKeyCode() == KeyEvent.VK_A)
+                    player.left = true;
+                if (e.getKeyCode() == KeyEvent.VK_D)
+                    player.right = true;
+                if (e.getKeyCode() == KeyEvent.VK_SPACE)
+                    player.jump();
+                if (e.getKeyCode() == KeyEvent.VK_R)
+                    resetGame();
             }
 
             @Override
             public void keyReleased(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_A) player.left = false;
-                if (e.getKeyCode() == KeyEvent.VK_D) player.right = false;
+                if (e.getKeyCode() == KeyEvent.VK_A)
+                    player.left = false;
+                if (e.getKeyCode() == KeyEvent.VK_D)
+                    player.right = false;
             }
         });
 
@@ -61,10 +83,14 @@ public class GamePanel extends JPanel {
                 player.checkLanding(plat2);
 
                 // Come back from opposite side
-                if (player.getPosition().getX() + player.getWidth() < 0) player.getPosition().setX(800);
-                if (player.getPosition().getX() > 800) player.getPosition().setX(-player.getWidth());
-                if (player.getPosition().getY() + player.getHeight() < 0) player.getPosition().setY(600);
-                if (player.getPosition().getY() > 600) player.getPosition().setY(-player.getHeight());
+                if (player.getPosition().getX() + player.getWidth() < 0)
+                    player.getPosition().setX(800);
+                if (player.getPosition().getX() > 800)
+                    player.getPosition().setX(-player.getWidth());
+                if (player.getPosition().getY() + player.getHeight() < 0)
+                    player.getPosition().setY(600);
+                if (player.getPosition().getY() > 600)
+                    player.getPosition().setY(-player.getHeight());
 
                 coin.onInteract(player);
                 spike.onInteract(player);

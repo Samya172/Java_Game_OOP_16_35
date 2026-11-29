@@ -2,7 +2,11 @@ package com.dungeon.entities;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.Rectangle;
+import com.dungeon.utils.AssetManager;
+import java.awt.Image;
+import com.dungeon.utils.AssetManager;
 
 public class Player extends Entity {
 
@@ -39,9 +43,12 @@ public class Player extends Entity {
 
     @Override
     public void update(double delta) {
-        if (left) velocity.setX(-5);
-        else if (right) velocity.setX(5);
-        else velocity.setX(0);
+        if (left)
+            velocity.setX(-5);
+        else if (right)
+            velocity.setX(5);
+        else
+            velocity.setX(0);
 
         velocity.setY(velocity.getY() + 0.6);
         getPosition().add(velocity.getX(), velocity.getY());
@@ -55,9 +62,22 @@ public class Player extends Entity {
         }
     }
 
+    
+
     @Override
     public void render(Graphics2D g2d) {
-        g2d.setColor(Color.RED);
-        g2d.fillRect((int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight());
+
+        Image image = AssetManager.getImage("player");
+
+        if (image != null) {
+
+            g2d.drawImage(
+                    image,
+                    (int) getPosition().getX(),
+                    (int) getPosition().getY(),
+                    getWidth(),
+                    getHeight(),
+                    null);
+        }
     }
 }
