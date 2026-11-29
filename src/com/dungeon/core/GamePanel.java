@@ -3,41 +3,38 @@ package com.dungeon.core;
 import com.dungeon.entities.Monster;
 import com.dungeon.entities.Player;
 import com.dungeon.objects.Coin;
+import com.dungeon.objects.Door;
+import com.dungeon.objects.KeyItem;
+import com.dungeon.objects.SawBlade;
+import com.dungeon.objects.Spike;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
 public class GamePanel extends JPanel {
 
     private Player player;
-    private Rectangle ground;
-    private Rectangle platform;
-    private List<Coin> coins;
+    private Rectangle ground, plat1, plat2;
+    private Coin coin;
+    private Spike spike;
     private Monster monster;
+    private SawBlade sawBlade;
+    private KeyItem keyItem;
+    private Door door;
 
     public GamePanel() {
         setPreferredSize(new Dimension(800, 600));
         setBackground(Color.DARK_GRAY);
         setFocusable(true);
 
-        player = new Player(100, 400);
-        ground = new Rectangle(0, 550, 800, 50);
-        platform = new Rectangle(300, 430, 200, 20);
-
-        coins = new ArrayList<>();
-        coins.add(new Coin(340, 400));
-        coins.add(new Coin(420, 400));
-        coins.add(new Coin(600, 520));
-
-        monster = new Monster(450, 520, 450, 750);
+        resetGame();
 
         addKeyListener(new KeyAdapter() {
             @Override
@@ -45,6 +42,7 @@ public class GamePanel extends JPanel {
                 if (e.getKeyCode() == KeyEvent.VK_A) player.left = true;
                 if (e.getKeyCode() == KeyEvent.VK_D) player.right = true;
                 if (e.getKeyCode() == KeyEvent.VK_SPACE) player.jump();
+                if (e.getKeyCode() == KeyEvent.VK_R) resetGame();
             }
 
             @Override
@@ -55,20 +53,43 @@ public class GamePanel extends JPanel {
         });
 
         new Timer(16, e -> {
-            player.onGround = false;
-            player.update(0.016);
-            player.checkLanding(ground);
-            player.checkLanding(platform);
+            if (!door.isOpen() && player.lives > 0) {
+                player.onGround = false;
+                player.update(0.016);
+                player.checkLanding(ground);
+                player.checkLanding(plat1);
+                player.checkLanding(plat2);
 
-            for (Coin coin : coins) {
                 coin.onInteract(player);
+                spike.onInteract(player);
+
+                monster.update(0.016);
+                if (monster.getBounds().intersects(player.getBounds())) {
+                    player.resetPosition();
+                }
+
+                sawBlade.update(0.016);
+                sawBlade.onInteract(player);
+
+                keyItem.onInteract(player);
+                door.onInteract(player);
             }
-
-            monster.update(0.016);
-            monster.onInteract(player);
-
             repaint();
         }).start();
+    }
+
+    private void resetGame() {
+        player = new Player(50, 480);
+        ground = new Rectangle(0, 550, 800, 50);
+        plat1 = new Rectangle(220, 430, 220, 20);
+        plat2 = new Rectangle(480, 310, 240, 20);
+
+        coin = new Coin(260, 400);
+        spike = new Spike(350, 530);
+        monster = new Monster(450, 520, 450, 750);
+        sawBlade = new SawBlade(230, 400, 220, 440);
+        keyItem = new KeyItem(510, 280);
+        door = new Door(660, 250);
     }
 
     @Override
@@ -78,13 +99,29 @@ public class GamePanel extends JPanel {
 
         g2d.setColor(Color.LIGHT_GRAY);
         g2d.fillRect(ground.x, ground.y, ground.width, ground.height);
-        g2d.fillRect(platform.x, platform.y, platform.width, platform.height);
+        g2d.fillRect(plat1.x, plat1.y, plat1.width, plat1.height);
+        g2d.fillRect(plat2.x, plat2.y, plat2.width, plat2.height);
 
-        for (Coin coin : coins) {
-            coin.render(g2d);
-        }
-
+        door.render(g2d);
+        keyItem.render(g2d);
+        coin.render(g2d);
+        spike.render(g2d);
+        sawBlade.render(g2d);
         monster.render(g2d);
         player.render(g2d);
+
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font("Arial", Font.BOLD, 16));
+        int score = coin.isCollected() ? 10 : 0;
+        g2d.drawString("Score: " + score + "   Lives: " + player.lives + "   Key: " + player.hasKey(), 20, 25);
+
+        g2d.setFont(new Font("Arial", Font.BOLD, 36));
+        if (door.isOpen()) {
+            g2d.setColor(Color.GREEN);
+            g2d.drawString("YOU WIN! Press R to Restart", 160, 280);
+        } else if (player.lives <= 0) {
+            g2d.setColor(Color.RED);
+            g2d.drawString("GAME OVER! Press R to Restart", 140, 280);
+        }
     }
 }

@@ -7,9 +7,27 @@ import java.awt.Rectangle;
 public class Player extends Entity {
 
     public boolean left, right;
+    private boolean hasKey;
+    public int lives = 3;
 
     public Player(double x, double y) {
         super(x, y, 30, 30);
+    }
+
+    public boolean hasKey() {
+        return hasKey;
+    }
+
+    public void setHasKey(boolean hasKey) {
+        this.hasKey = hasKey;
+    }
+
+    public void resetPosition() {
+        getPosition().setX(50);
+        getPosition().setY(480);
+        velocity.setX(0);
+        velocity.setY(0);
+        lives--;
     }
 
     public void jump() {
@@ -39,10 +57,7 @@ public class Player extends Entity {
 
     @Override
     public void render(Graphics2D g2d) {
-        int x = (int) getPosition().getX();
-        int y = (int) getPosition().getY();
-
         g2d.setColor(Color.RED);
-        g2d.fillRect(x, y, getWidth(), getHeight());
+        g2d.fillRect((int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight());
     }
 }
