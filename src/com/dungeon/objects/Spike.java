@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
 
 public class Spike extends GameObject implements Interactable {
 
@@ -17,6 +18,7 @@ public class Spike extends GameObject implements Interactable {
 
         if (getBounds().intersects(player.getBounds())) {
             System.out.println("You touched the spikes!");
+            SoundManager.play("spike.wav");
 
             player.resetPosition();
         }

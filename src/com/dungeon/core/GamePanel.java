@@ -18,6 +18,8 @@ import java.awt.event.KeyEvent;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
+import java.awt.Image;
 
 public class GamePanel extends JPanel {
 
@@ -51,6 +53,7 @@ public class GamePanel extends JPanel {
         loadAssets();
 
         resetGame();
+        SoundManager.play("background.wav");
 
         addKeyListener(new KeyAdapter() {
             @Override
@@ -97,6 +100,7 @@ public class GamePanel extends JPanel {
 
                 monster.update(0.016);
                 if (monster.getBounds().intersects(player.getBounds())) {
+                    SoundManager.play("hit.wav");
                     player.resetPosition();
                 }
 
@@ -129,10 +133,30 @@ public class GamePanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
 
-        g2d.setColor(Color.LIGHT_GRAY);
-        g2d.fillRect(ground.x, ground.y, ground.width, ground.height);
-        g2d.fillRect(plat1.x, plat1.y, plat1.width, plat1.height);
-        g2d.fillRect(plat2.x, plat2.y, plat2.width, plat2.height);
+        Image bgImage = AssetManager.getImage("background");
+        if (bgImage != null) {
+            g2d.drawImage(bgImage, 0, 0, getWidth(), getHeight(), null);
+        }
+
+        Image groundImg = AssetManager.getImage("ground");
+        if (groundImg != null) {
+            g2d.drawImage(groundImg, ground.x, ground.y, ground.width, ground.height, null);
+        } else {
+            g2d.setColor(Color.LIGHT_GRAY);
+            g2d.fillRect(ground.x, ground.y, ground.width, ground.height);
+        }
+
+        Image platImg = AssetManager.getImage("platform");
+        if (platImg != null) {
+            g2d.drawImage(platImg, plat1.x, plat1.y, plat1.width, plat1.height, null);
+            g2d.drawImage(platImg, plat2.x, plat2.y, plat2.width, plat2.height, null);
+        } else {
+            g2d.setColor(Color.LIGHT_GRAY);
+            g2d.fillRect(plat1.x, plat1.y, plat1.width, plat1.height);
+            g2d.fillRect(plat2.x, plat2.y, plat2.width, plat2.height);
+        }
+
+
 
         door.render(g2d);
         keyItem.render(g2d);

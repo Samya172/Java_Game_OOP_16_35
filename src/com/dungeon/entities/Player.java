@@ -5,8 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Rectangle;
 import com.dungeon.utils.AssetManager;
-import java.awt.Image;
-import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
+
+
 
 public class Player extends Entity {
 
@@ -32,12 +33,14 @@ public class Player extends Entity {
         velocity.setX(0);
         velocity.setY(0);
         lives--;
+        SoundManager.play("hit.wav");
     }
 
     public void jump() {
         if (onGround) {
             velocity.setY(-12);
             onGround = false;
+            SoundManager.play("jump.wav");
         }
     }
 

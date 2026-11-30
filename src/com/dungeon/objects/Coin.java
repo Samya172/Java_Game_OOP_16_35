@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
 
 public class Coin extends GameObject implements Interactable {
 
@@ -23,6 +24,8 @@ public class Coin extends GameObject implements Interactable {
     public void onInteract(Player player) {
         if (!collected && getBounds().intersects(player.getBounds())) {
             collected = true;
+            SoundManager.play("coin.wav");
+
             System.out.println("Coin collected!");
         }
     }

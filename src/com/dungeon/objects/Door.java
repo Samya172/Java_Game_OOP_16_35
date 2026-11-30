@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
 
 public class Door extends GameObject implements Interactable {
 
@@ -22,8 +23,13 @@ public class Door extends GameObject implements Interactable {
 
             if (player.hasKey()) {
                 open = true;
+                SoundManager.play("door.wav");
+
                 System.out.println("Door unlocked! You escaped!");
+
             } else {
+                  SoundManager.play("door.wav");
+
                 System.out.println("You need a key!");
             }
         }
@@ -53,10 +59,9 @@ public class Door extends GameObject implements Interactable {
         }
 
         g2d.fillRect(
-            (int) getPosition().getX(),
-            (int) getPosition().getY(),
-            getWidth(),
-            getHeight()
-        );
+                (int) getPosition().getX(),
+                (int) getPosition().getY(),
+                getWidth(),
+                getHeight());
     }
 }

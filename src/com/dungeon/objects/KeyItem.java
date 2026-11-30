@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
 
 public class KeyItem extends GameObject implements Interactable {
 
@@ -21,6 +22,7 @@ public class KeyItem extends GameObject implements Interactable {
         if (!collected && getBounds().intersects(player.getBounds())) {
             collected = true;
             player.setHasKey(true);
+            SoundManager.play("key.wav");
 
             System.out.println("Key collected!");
         }
