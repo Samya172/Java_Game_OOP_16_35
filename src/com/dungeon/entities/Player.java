@@ -7,8 +7,6 @@ import java.awt.Rectangle;
 import com.dungeon.utils.AssetManager;
 import com.dungeon.utils.SoundManager;
 
-
-
 public class Player extends Entity {
 
     public boolean left, right;
@@ -27,6 +25,20 @@ public class Player extends Entity {
         this.hasKey = hasKey;
     }
 
+    public void prepareForNextLevel() {
+        getPosition().setX(50);
+        getPosition().setY(480);
+
+        velocity.setX(0);
+        velocity.setY(0);
+
+        onGround = false;
+        left = false;
+        right = false;
+
+        hasKey = false;
+    }
+
     public void resetPosition() {
         getPosition().setX(50);
         getPosition().setY(480);
@@ -38,34 +50,62 @@ public class Player extends Entity {
 
     public void jump() {
         if (onGround) {
-            velocity.setY(-12);
+            velocity.setY(-850);
             onGround = false;
+
             SoundManager.play("jump.wav");
         }
     }
 
     @Override
     public void update(double delta) {
-        if (left)
-            velocity.setX(-5);
-        else if (right)
-            velocity.setX(5);
-        else
-            velocity.setX(0);
 
-        velocity.setY(velocity.getY() + 0.6);
-        getPosition().add(velocity.getX(), velocity.getY());
+        // Horizontal movement: 5 pixels per frame at 60 FPS
+        double speed = 300;
+
+        if (left) {
+            velocity.setX(-speed);
+        } else if (right) {
+            velocity.setX(speed);
+        } else {
+            velocity.setX(0);
+        }
+
+        // Gravity
+        double gravity = 2160;
+
+        velocity.setY(velocity.getY() + gravity * delta);
+
+        // Update position using elapsed time
+        getPosition().add(
+                velocity.getX() * delta,
+                velocity.getY() * delta);
     }
 
-    public void checkLanding(Rectangle platform) {
-        if (getBounds().intersects(platform) && velocity.getY() >= 0) {
+    public void checkLanding(Rectangle platform, double previousY) {
+
+        double currentBottom = getPosition().getY() + getHeight();
+        double previousBottom = previousY + getHeight();
+
+        double playerLeft = getPosition().getX();
+        double playerRight = playerLeft + getWidth();
+
+        boolean horizontalOverlap = playerRight > platform.x &&
+                playerLeft < platform.x + platform.width;
+
+        boolean crossedPlatform = previousBottom <= platform.y &&
+                currentBottom >= platform.y;
+
+        if (horizontalOverlap &&
+                crossedPlatform &&
+                velocity.getY() >= 0) {
+
             getPosition().setY(platform.y - getHeight());
+
             velocity.setY(0);
             onGround = true;
         }
     }
-
-    
 
     @Override
     public void render(Graphics2D g2d) {

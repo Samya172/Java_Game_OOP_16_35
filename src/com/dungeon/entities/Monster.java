@@ -13,10 +13,15 @@ public class Monster extends Entity implements Interactable {
     private double speed;
 
     public Monster(double x, double y, double minX, double maxX) {
+        this(x, y, minX, maxX, 2);
+    }
+
+    public Monster(double x, double y, double minX, double maxX, double speed) {
         super(x, y, 30, 30);
+
         this.minX = minX;
         this.maxX = maxX;
-        this.speed = 2;
+        this.speed = speed;
     }
 
     @Override
