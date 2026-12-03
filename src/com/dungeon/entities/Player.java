@@ -1,18 +1,132 @@
 package com.dungeon.entities;
 
+import com.dungeon.utils.AssetManager;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.Rectangle;
 
 public class Player extends Entity {
 
     public boolean left, right;
-    private boolean hasKey;
+
+    public boolean hasKey;
     public int lives = 3;
+
+    private static final double SPEED = 300;
+    private static final double GRAVITY = 2160;
+    private static final double JUMP_FORCE = -950;
+
+    private final double spawnX;
+    private final double spawnY;
 
     public Player(double x, double y) {
         super(x, y, 30, 30);
+
+        spawnX = x;
+        spawnY = y;
     }
+
+    // Movement logic update methods
+
+    @Override
+    public void update(double delta) {
+
+        if (left) {
+            velocity.setX(-SPEED);
+        } else if (right) {
+            velocity.setX(SPEED);
+        } else {
+            velocity.setX(0);
+        }
+
+        // Apply gravity
+        velocity.setY(velocity.getY() + GRAVITY * delta);
+
+        // Update player position
+        getPosition().add(
+            velocity.getX() * delta,
+            velocity.getY() * delta
+        );
+    }
+
+    // Jump
+
+    public void jump() {
+
+        if (onGround) {
+            velocity.setY(JUMP_FORCE);
+            onGround = false;
+        }
+    }
+
+    // Platform collision detection and landing logic
+
+    public void checkLanding(Rectangle platform, double previousY) {
+
+        double currentBottom = getPosition().getY() + getHeight();
+        double previousBottom = previousY + getHeight();
+
+        double playerLeft = getPosition().getX();
+        double playerRight = playerLeft + getWidth();
+
+        boolean horizontalOverlap =
+            playerRight > platform.x &&
+            playerLeft < platform.x + platform.width;
+
+        boolean crossedPlatform =
+            previousBottom <= platform.y &&
+            currentBottom >= platform.y;
+
+        if (horizontalOverlap &&
+            crossedPlatform &&
+            velocity.getY() >= 0) {
+
+            getPosition().setY(platform.y - getHeight());
+
+            velocity.setY(0);
+            onGround = true;
+        }
+    }
+
+    // Player position reset logic after losing a life
+
+    public void resetPosition() {
+
+        lives--;
+
+        getPosition().setX(spawnX);
+        getPosition().setY(spawnY);
+
+        velocity.setX(0);
+        velocity.setY(0);
+
+        onGround = false;
+
+        left = false;
+        right = false;
+    }
+
+    // Next level upon completion of one level
+
+    public void prepareForNextLevel() {
+
+        getPosition().setX(spawnX);
+        getPosition().setY(spawnY);
+
+        velocity.setX(0);
+        velocity.setY(0);
+
+        onGround = false;
+
+        hasKey = false;
+
+        left = false;
+        right = false;
+    }
+
+    // Key possession logic
 
     public boolean hasKey() {
         return hasKey;
@@ -22,42 +136,40 @@ public class Player extends Entity {
         this.hasKey = hasKey;
     }
 
-    public void resetPosition() {
-        getPosition().setX(50);
-        getPosition().setY(480);
-        velocity.setX(0);
-        velocity.setY(0);
-        lives--;
-    }
-
-    public void jump() {
-        if (onGround) {
-            velocity.setY(-12);
-            onGround = false;
-        }
-    }
-
-    @Override
-    public void update(double delta) {
-        if (left) velocity.setX(-5);
-        else if (right) velocity.setX(5);
-        else velocity.setX(0);
-
-        velocity.setY(velocity.getY() + 0.6);
-        getPosition().add(velocity.getX(), velocity.getY());
-    }
-
-    public void checkLanding(Rectangle platform) {
-        if (getBounds().intersects(platform) && velocity.getY() >= 0) {
-            getPosition().setY(platform.y - getHeight());
-            velocity.setY(0);
-            onGround = true;
-        }
-    }
+    // Renderring the palyer
 
     @Override
     public void render(Graphics2D g2d) {
-        g2d.setColor(Color.RED);
-        g2d.fillRect((int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight());
+
+        int x = (int) getPosition().getX();
+        int y = (int) getPosition().getY();
+
+        Image playerImage = AssetManager.getImage("player");
+
+        if (playerImage != null) {
+
+            g2d.drawImage(
+                playerImage,
+                x,
+                y,
+                getWidth(),
+                getHeight(),
+                null
+            );
+
+        } else {
+
+            // Fallback if player.png cannot be loaded
+            g2d.setColor(Color.RED);
+
+            g2d.fillRoundRect(
+                x,
+                y,
+                getWidth(),
+                getHeight(),
+                8,
+                8
+            );
+        }
     }
 }
