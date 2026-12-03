@@ -1,4 +1,3 @@
-
 package com.dungeon.core;
 
 import com.dungeon.entities.Monster;
@@ -9,6 +8,7 @@ import com.dungeon.utils.AssetManager;
 import com.dungeon.utils.SoundManager;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -21,8 +21,6 @@ import javax.swing.ActionMap;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
-
-import java.awt.event.ActionEvent;
 
 public class GamePanel extends JPanel {
 
@@ -55,8 +53,9 @@ public class GamePanel extends JPanel {
     private int keyX, keyY;
     private int doorX, doorY;
 
-    // Game update timing
     private long lastUpdateTime = System.nanoTime();
+
+    // ================= ASSET LOADING =================
 
     private void loadAssets() {
 
@@ -71,6 +70,8 @@ public class GamePanel extends JPanel {
         AssetManager.loadImage("ground", "assets/images/ground.png");
         AssetManager.loadImage("platform", "assets/images/platform.png");
     }
+
+    // ================= CONSTRUCTOR =================
 
     public GamePanel() {
 
@@ -88,7 +89,8 @@ public class GamePanel extends JPanel {
 
         setupKeyBindings();
 
-        new Timer(16, e -> updateGame()).start();
+        Timer gameTimer = new Timer(16, e -> updateGame());
+        gameTimer.start();
     }
 
     // ================= LEVEL CONFIGURATION =================
@@ -238,6 +240,9 @@ public class GamePanel extends JPanel {
         spawnCoin();
 
         door = new Door(doorX, doorY);
+
+        // Reset timing when a new level starts
+        lastUpdateTime = System.nanoTime();
     }
 
     // ================= KEYBOARD CONTROLS =================
@@ -311,17 +316,48 @@ public class GamePanel extends JPanel {
 
     private void spawnCoin() {
 
-        if (coinsCollected >= coinTarget)
+        if (coinsCollected >= coinTarget) {
             return;
+        }
 
-        if (coins.size() >= 3)
+        if (coins.size() >= 3) {
             return;
+        }
 
         Point position = coinSpawnPoints[
             random.nextInt(coinSpawnPoints.length)
         ];
 
         coins.add(new Coin(position.x, position.y));
+    }
+
+    // ================= SCREEN WRAPPING =================
+
+    private void handleScreenWrapping() {
+
+        double x = player.getPosition().getX();
+
+        int screenWidth = getWidth();
+
+        if (screenWidth <= 0) {
+            screenWidth = 800;
+        }
+
+        // Player exits from the LEFT.
+        // Reappear fully inside the RIGHT edge.
+        if (x + player.getWidth() <= 0) {
+
+            player.getPosition().setX(
+                screenWidth - player.getWidth()
+            );
+        }
+
+        // Player exits from the RIGHT.
+        // Reappear fully inside the LEFT edge.
+        else if (x >= screenWidth) {
+
+            player.getPosition().setX(0);
+        }
     }
 
     // ================= GAME UPDATE =================
@@ -348,7 +384,8 @@ public class GamePanel extends JPanel {
         // Calculate delta time in seconds
         long currentTime = System.nanoTime();
 
-        double delta = (currentTime - lastUpdateTime) / 1_000_000_000.0;
+        double delta =
+            (currentTime - lastUpdateTime) / 1_000_000_000.0;
 
         lastUpdateTime = currentTime;
 
@@ -357,32 +394,24 @@ public class GamePanel extends JPanel {
 
         // ================= PLAYER MOVEMENT =================
 
-        // 1. Remember player's previous Y position
+        // 1. Save the player's previous Y position
         double previousY = player.getPosition().getY();
 
-        // 2. Assume player is in the air
+        // 2. Assume the player is in the air
         player.onGround = false;
 
-        // 3. Update player position and gravity
+        // 3. Update movement and gravity
         player.update(delta);
 
-        // 4. Check landing on ground
+        // 4. Wrap BEFORE collision detection
+        handleScreenWrapping();
+
+        // 5. Check landing on the ground
         player.checkLanding(ground, previousY);
 
-        // 5. Check landing on every platform
+        // 6. Check landing on every platform
         for (Rectangle platform : platforms) {
-
             player.checkLanding(platform, previousY);
-        }
-
-        // ================= SCREEN WRAPPING =================
-
-        if (player.getPosition().getX() + player.getWidth() < 0) {
-            player.getPosition().setX(800);
-        }
-
-        if (player.getPosition().getX() > 800) {
-            player.getPosition().setX(-player.getWidth());
         }
 
         // ================= COIN COLLECTION =================
@@ -567,7 +596,7 @@ public class GamePanel extends JPanel {
         // Door
         door.render(g2d);
 
-        // Player
+        // Player (now renders player.png)
         player.render(g2d);
 
         // ================= HUD =================
@@ -591,8 +620,8 @@ public class GamePanel extends JPanel {
         g2d.drawString(
             "KEY: " + (
                 player.hasKey()
-                ? "FOUND"
-                : (keyItem == null ? "NOT GENERATED" : "AVAILABLE")
+                    ? "FOUND"
+                    : (keyItem == null ? "NOT GENERATED" : "AVAILABLE")
             ),
             350, 25
         );
