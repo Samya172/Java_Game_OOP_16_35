@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import com.dungeon.utils.AssetManager;
+import com.dungeon.utils.SoundManager;
 
 public class SawBlade extends GameObject implements Interactable {
 
@@ -41,6 +42,7 @@ public class SawBlade extends GameObject implements Interactable {
 
         if (getBounds().intersects(player.getBounds())) {
             System.out.println("Hit by saw blade!");
+            SoundManager.play("hit.wav");
 
             player.resetPosition();
         }
