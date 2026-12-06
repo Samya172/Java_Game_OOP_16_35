@@ -3,6 +3,8 @@ package com.dungeon.entities;
 import com.dungeon.objects.Interactable;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
+import com.dungeon.utils.AssetManager;
 
 public class Monster extends Entity implements Interactable {
 
@@ -11,10 +13,15 @@ public class Monster extends Entity implements Interactable {
     private double speed;
 
     public Monster(double x, double y, double minX, double maxX) {
+        this(x, y, minX, maxX, 2);
+    }
+
+    public Monster(double x, double y, double minX, double maxX, double speed) {
         super(x, y, 30, 30);
+
         this.minX = minX;
         this.maxX = maxX;
-        this.speed = 2;
+        this.speed = speed;
     }
 
     @Override
@@ -37,6 +44,11 @@ public class Monster extends Entity implements Interactable {
 
     @Override
     public void render(Graphics2D g2d) {
+        Image image = AssetManager.getImage("monster");
+        if (image != null) {
+            g2d.drawImage(image, (int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight(), null);
+            return;
+        }
         g2d.setColor(Color.MAGENTA);
         g2d.fillRect((int) getPosition().getX(), (int) getPosition().getY(), getWidth(), getHeight());
     }

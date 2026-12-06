@@ -1,11 +1,15 @@
 {
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "type": "java",
-      "name": "Run Dungeon Game (Main)",
-      "request": "launch",
-      "mainClass": "com.dungeon.core.Main"
-    }
-  ]
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Dungeon Escape",
+            "request": "launch",
+            "mainClass": "com.dungeon.core.Main",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "CHERE_INVOKING": "1"
+            }
+        }
+    ]
 }
